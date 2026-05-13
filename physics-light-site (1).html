@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optica — Light & Wave Physics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --surface: #1e1e28;
+    --surface2: #252532;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0eff8;
+    --text2: #9998b0;
+    --text3: #5e5d78;
+    --accent: #7b6cff;
+    --accent2: #a594ff;
+    --accent3: #c4b8ff;
+    --cyan: #4ecdc4;
+    --gold: #f7c948;
+    --coral: #ff7070;
+    --green: #5de8a0;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; height: 60px; gap: 0;
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 800;
+    color: var(--accent2);
+    letter-spacing: -0.5px;
+    margin-right: auto;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--surface); }
+  .nav-links a.active { color: var(--accent2); background: rgba(123,108,255,0.12); }
+  .hamburger { display: none; background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 8px; }
+
+  /* PAGES */
+  .page { display: none; min-height: 100vh; padding-top: 60px; }
+  .page.active { display: block; }
+
+  /* HOME */
+  .hero {
+    min-height: calc(100vh - 60px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 4rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(123,108,255,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(78,205,196,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 80% 70%, rgba(247,201,72,0.06) 0%, transparent 60%);
+  }
+  .hero-tag {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 3px;
+    color: var(--cyan); text-transform: uppercase;
+    border: 1px solid rgba(78,205,196,0.3); padding: 5px 14px; border-radius: 100px;
+    margin-bottom: 2rem; position: relative;
+  }
+  .hero h1 {
+    font-family: var(--font-head); font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800; line-height: 1.0;
+    letter-spacing: -3px; position: relative;
+    background: linear-gradient(135deg, #f0eff8 0%, var(--accent2) 50%, var(--cyan) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem); color: var(--text2);
+    max-width: 600px; margin: 0 auto 3rem; position: relative;
+  }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; position: relative; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff; font-family: var(--font-head); font-weight: 600; font-size: 14px;
+    padding: 12px 28px; border-radius: 8px; border: none; cursor: pointer;
+    transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    font-family: var(--font-head); font-weight: 600; font-size: 14px;
+    padding: 12px 28px; border-radius: 8px;
+    border: 1px solid var(--border2); cursor: pointer;
+    transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent2); }
+
+  .topics-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px; padding: 4rem 2rem; max-width: 1100px; margin: 0 auto;
+  }
+  .topic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    cursor: pointer; transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .topic-card::before {
+    content: ''; position: absolute; inset: 0;
+    opacity: 0; transition: opacity 0.25s;
+    border-radius: 16px;
+  }
+  .topic-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .topic-card:hover::before { opacity: 1; }
+  .tc-1::before { background: radial-gradient(ellipse at top left, rgba(123,108,255,0.1), transparent 60%); }
+  .tc-2::before { background: radial-gradient(ellipse at top left, rgba(78,205,196,0.1), transparent 60%); }
+  .tc-3::before { background: radial-gradient(ellipse at top left, rgba(247,201,72,0.1), transparent 60%); }
+  .tc-4::before { background: radial-gradient(ellipse at top left, rgba(93,232,160,0.1), transparent 60%); }
+  .topic-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 1.25rem;
+  }
+  .topic-card h3 { font-family: var(--font-head); font-size: 17px; font-weight: 700; margin-bottom: 0.5rem; }
+  .topic-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .topic-card .tc-arrow {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    color: var(--text3); font-size: 18px; transition: all 0.2s;
+  }
+  .topic-card:hover .tc-arrow { color: var(--text2); transform: translate(2px,-2px); }
+
+  /* SECTION STYLES */
+  .page-header {
+    padding: 4rem 2rem 2rem; max-width: 900px; margin: 0 auto;
+    border-bottom: 1px solid var(--border); margin-bottom: 3rem;
+  }
+  .page-header .badge {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent2); background: rgba(123,108,255,0.12);
+    padding: 4px 12px; border-radius: 100px; display: inline-block; margin-bottom: 1.2rem;
+  }
+  .page-header h1 { font-family: var(--font-head); font-size: clamp(2rem,5vw,3.5rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 1rem; }
+  .page-header p { color: var(--text2); font-size: 16px; max-width: 680px; }
+
+  .sim-section {
+    max-width: 1100px; margin: 0 auto; padding: 0 2rem 4rem;
+  }
+  .sim-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden; margin-bottom: 3rem;
+  }
+  .sim-header {
+    padding: 1.5rem 2rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sim-header h2 { font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+  .sim-header .sim-eq {
+    margin-left: auto; font-family: var(--font-mono); font-size: 11px;
+    color: var(--text3); background: var(--bg3); padding: 4px 10px; border-radius: 6px;
+  }
+  .sim-body {
+    display: grid; grid-template-columns: 1fr 280px;
+    min-height: 360px;
+  }
+  .sim-canvas-area {
+    background: var(--bg); border-right: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; position: relative;
+  }
+  .sim-canvas-area canvas { border-radius: 8px; max-width: 100%; height: auto; }
+  .sim-controls { padding: 1.5rem; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl { display: flex; flex-direction: column; gap: 6px; }
+  .ctrl label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
+    color: var(--text2); text-transform: uppercase; display: flex; justify-content: space-between;
+  }
+  .ctrl label span { font-family: var(--font-mono); font-size: 11px; color: var(--accent2); text-transform: none; letter-spacing: 0; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: var(--surface2); outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); cursor: pointer;
+    transition: background 0.2s;
+  }
+  input[type=range]:hover::-webkit-slider-thumb { background: var(--accent2); }
+  select {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border2);
+    border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: var(--font-body);
+    cursor: pointer; outline: none; width: 100%;
+  }
+  .info-panel {
+    background: var(--bg3); border-top: 1px solid var(--border);
+    padding: 1.25rem 2rem; font-size: 13px; color: var(--text2); line-height: 1.7;
+  }
+  .info-panel strong { color: var(--text); font-weight: 500; }
+  .eq-highlight {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--accent3); background: rgba(123,108,255,0.1);
+    padding: 2px 8px; border-radius: 4px; display: inline-block; margin: 2px 0;
+  }
+  .data-row { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .data-chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-size: 12px;
+  }
+  .data-chip .dlbl { color: var(--text3); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .data-chip .dval { font-family: var(--font-mono); color: var(--cyan); font-size: 14px; }
+
+  /* ABOUT PAGE */
+  .about-grid {
+    max-width: 900px; margin: 0 auto; padding: 0 2rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  .about-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+  }
+  .about-card h3 { font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 1rem; color: var(--accent2); }
+  .about-card p, .about-card li { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .about-card ul { padding-left: 1.2rem; }
+  .about-card li { margin-bottom: 0.5rem; }
+  .obj-list { list-style: none; padding: 0; }
+  .obj-list li {
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text2);
+  }
+  .obj-list li:last-child { border: none; }
+  .obj-num { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); min-width: 24px; margin-top: 2px; }
+
+  /* GLOSSARY */
+  .glossary-grid {
+    max-width: 900px; margin: 0 auto; padding: 0 2rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .glossary-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem;
+  }
+  .glossary-card h4 { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 0.5rem; }
+  .glossary-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 60px; left: 0; right: 0; background: var(--bg); padding: 1rem; border-bottom: 1px solid var(--border); }
+    .hamburger { display: block; }
+    .sim-body { grid-template-columns: 1fr; }
+    .sim-canvas-area { border-right: none; border-bottom: 1px solid var(--border); min-height: 280px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .glossary-grid { grid-template-columns: 1fr; }
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border); padding: 2rem;
+    text-align: center; font-size: 12px; color: var(--text3);
+  }
+  footer a { color: var(--text2); text-decoration: none; }
+  footer a:hover { color: var(--accent2); }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .page.active { animation: fadeIn 0.35s ease; }
+
+  .wl-swatch { width: 100%; height: 8px; border-radius: 4px; margin-top: 4px; background: linear-gradient(to right, #7b00ff, #4400ff, #0000ff, #00aaff, #00ff88, #aaff00, #ffff00, #ffaa00, #ff0000); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" onclick="showPage('home')" href="#">Opti<span>ca</span></a>
+  <button class="hamburger" onclick="toggleMenu()">☰</button>
+  <div class="nav-links" id="navLinks">
+    <a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a>
+    <a href="#" onclick="showPage('duality')" id="nav-duality">Wave-Particle</a>
+    <a href="#" onclick="showPage('thinfilm')" id="nav-thinfilm">Thin Film</a>
+    <a href="#" onclick="showPage('newtons')" id="nav-newtons">Newton's Rings</a>
+    <a href="#" onclick="showPage('polarization')" id="nav-polarization">Polarization</a>
+    <a href="#" onclick="showPage('about')" id="nav-about">About</a>
+    <a href="#" onclick="showPage('glossary')" id="nav-glossary">Glossary</a>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-tag">Interactive Physics Education</div>
+    <h1>The Nature<br>of Light</h1>
+    <p>Explore wave-particle duality, thin-film interference, Newton's rings, and polarization through interactive simulations built on real physics.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="showPage('duality')">Start Exploring →</button>
+      <button class="btn-outline" onclick="showPage('about')">How to Use</button>
+    </div>
+  </section>
+
+  <div class="topics-grid">
+    <div class="topic-card tc-1" onclick="showPage('duality')">
+      <span class="topic-arrow">↗</span>
+      <div class="topic-icon" style="background:rgba(123,108,255,0.15);">⚛</div>
+      <h3>Wave-Particle Duality</h3>
+      <p>Double-slit interference patterns and photoelectric effect — light as both wave and particle.</p>
+      <span class="tc-arrow">↗</span>
+    </div>
+    <div class="topic-card tc-2" onclick="showPage('thinfilm')">
+      <div class="topic-icon" style="background:rgba(78,205,196,0.15);">🫧</div>
+      <h3>Thin-Film Interference</h3>
+      <p>Vivid soap-bubble colors from light reflecting off ultra-thin surfaces.</p>
+      <span class="tc-arrow">↗</span>
+    </div>
+    <div class="topic-card tc-3" onclick="showPage('newtons')">
+      <div class="topic-icon" style="background:rgba(247,201,72,0.15);">🔭</div>
+      <h3>Newton's Rings</h3>
+      <p>Concentric circular fringes from a plano-convex lens resting on flat glass.</p>
+      <span class="tc-arrow">↗</span>
+    </div>
+    <div class="topic-card tc-4" onclick="showPage('polarization')">
+      <div class="topic-icon" style="background:rgba(93,232,160,0.15);">↔</div>
+      <h3>Polarization</h3>
+      <p>Electric field orientation and Malus's law — how polarizers filter light.</p>
+      <span class="tc-arrow">↗</span>
+    </div>
+  </div>
+</div>
+
+<!-- WAVE-PARTICLE DUALITY PAGE -->
+<div class="page" id="page-duality">
+  <div class="page-header">
+    <div class="badge">Topic 01</div>
+    <h1>Wave-Particle Duality</h1>
+    <p>Light exhibits both wave-like interference (Young's double-slit) and particle-like behavior (photoelectric effect). Adjust the simulations to see both natures.</p>
+  </div>
+  <div class="sim-section">
+
+    <!-- Double Slit -->
+    <div class="sim-block">
+      <div class="sim-header">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(123,108,255,0.2);display:flex;align-items:center;justify-content:center;font-size:15px;">〰</div>
+        <h2>Double-Slit Interference</h2>
+        <div class="sim-eq">d sin θ = mλ</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas-area"><canvas id="dsCanvas" width="480" height="300"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl">
+            <label>Wavelength λ <span id="dsWlVal">550 nm</span></label>
+            <input type="range" id="dsWl" min="400" max="700" value="550" step="5">
+            <div class="wl-swatch"></div>
+          </div>
+          <div class="ctrl">
+            <label>Slit separation d <span id="dsSepVal">4 μm</span></label>
+            <input type="range" id="dsSep" min="2" max="12" value="4" step="0.5">
+          </div>
+          <div class="ctrl">
+            <label>Screen distance <span id="dsDistVal">1.0 m</span></label>
+            <input type="range" id="dsDist" min="0.5" max="3" value="1" step="0.1">
+          </div>
+          <div class="ctrl">
+            <label>Source type</label>
+            <select id="dsType">
+              <option value="wave">Wave (coherent)</option>
+              <option value="photon">Photon buildup</option>
+            </select>
+          </div>
+          <div class="data-row">
+            <div class="data-chip"><div class="dlbl">Fringe spacing</div><div class="dval" id="dsFringe">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <strong>Physics:</strong> Two coherent sources produce intensity <span class="eq-highlight">I ∝ cos²(πd sinθ / λ)</span>. Bright fringes occur when path difference equals integer multiples of λ. The fringe spacing is <span class="eq-highlight">Δy = λL/d</span>.
+      </div>
+    </div>
+
+    <!-- Photoelectric -->
+    <div class="sim-block">
+      <div class="sim-header">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(247,201,72,0.2);display:flex;align-items:center;justify-content:center;font-size:15px;">⚡</div>
+        <h2>Photoelectric Effect</h2>
+        <div class="sim-eq">Eₖ = hν − Φ</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas-area"><canvas id="peCanvas" width="480" height="300"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl">
+            <label>Light frequency ν <span id="peFreqVal">600 THz</span></label>
+            <input type="range" id="peFreq" min="300" max="900" value="600" step="10">
+          </div>
+          <div class="ctrl">
+            <label>Work function Φ <span id="pePhiVal">2.0 eV</span></label>
+            <input type="range" id="pePhi" min="1.5" max="5.5" value="2.0" step="0.1">
+          </div>
+          <div class="ctrl">
+            <label>Metal</label>
+            <select id="peMetal">
+              <option value="2.3">Cesium (2.3 eV)</option>
+              <option value="4.5" selected>Copper (4.5 eV)</option>
+              <option value="5.1">Gold (5.1 eV)</option>
+              <option value="2.9">Sodium (2.9 eV)</option>
+            </select>
+          </div>
+          <div class="data-row">
+            <div class="data-chip"><div class="dlbl">Kinetic energy</div><div class="dval" id="peKE">—</div></div>
+            <div class="data-chip"><div class="dlbl">Status</div><div class="dval" id="peStatus">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <strong>Einstein (1905):</strong> Light arrives as discrete quanta (photons) of energy <span class="eq-highlight">E = hν</span>. Electrons are ejected only if photon energy exceeds the work function Φ. The maximum kinetic energy is <span class="eq-highlight">Eₖ = hν − Φ</span>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- THIN FILM PAGE -->
+<div class="page" id="page-thinfilm">
+  <div class="page-header">
+    <div class="badge">Topic 02</div>
+    <h1>Thin-Film Interference</h1>
+    <p>Light reflecting from the front and back surfaces of a thin film interferes — creating vivid colors in soap bubbles and oil slicks. A half-wavelength phase shift occurs when reflecting off a higher-index medium.</p>
+  </div>
+  <div class="sim-section">
+    <div class="sim-block">
+      <div class="sim-header">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(78,205,196,0.2);display:flex;align-items:center;justify-content:center;font-size:15px;">🫧</div>
+        <h2>Uniform Film — Reflected Intensity</h2>
+        <div class="sim-eq">2nt = (m+½)λ</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas-area"><canvas id="tfCanvas" width="480" height="300"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl">
+            <label>Film thickness t <span id="tfThickVal">400 nm</span></label>
+            <input type="range" id="tfThick" min="50" max="1200" value="400" step="10">
+          </div>
+          <div class="ctrl">
+            <label>Refractive index n₂ <span id="tfNVal">1.45</span></label>
+            <input type="range" id="tfN" min="1.1" max="2.5" value="1.45" step="0.05">
+          </div>
+          <div class="ctrl">
+            <label>View mode</label>
+            <select id="tfMode">
+              <option value="spectrum">Intensity vs wavelength</option>
+              <option value="thickness">Intensity vs thickness</option>
+              <option value="color">Film color preview</option>
+            </select>
+          </div>
+          <div class="data-row">
+            <div class="data-chip"><div class="dlbl">Opt. path diff.</div><div class="dval" id="tfOPD">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <strong>Physics:</strong> Optical path difference is <span class="eq-highlight">Δ = 2n₂t cosθ</span>. One reflection acquires a π phase shift (for n₁ &lt; n₂). Constructive: <span class="eq-highlight">2n₂t = (m+½)λ</span>. Destructive: <span class="eq-highlight">2n₂t = mλ</span>.
+      </div>
+    </div>
+
+    <!-- Wedge film -->
+    <div class="sim-block">
+      <div class="sim-header">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(78,205,196,0.15);display:flex;align-items:center;justify-content:center;font-size:15px;">📐</div>
+        <h2>Wedge-Shaped Film — Equal Thickness Fringes</h2>
+        <div class="sim-eq">2t(x) = mλ</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas-area"><canvas id="wfCanvas" width="480" height="300"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl">
+            <label>Wedge angle θ <span id="wfAngleVal">0.5°</span></label>
+            <input type="range" id="wfAngle" min="0.1" max="3.0" value="0.5" step="0.1">
+          </div>
+          <div class="ctrl">
+            <label>Wavelength λ <span id="wfWlVal">550 nm</span></label>
+            <input type="range" id="wfWl" min="400" max="700" value="550" step="5">
+          </div>
+          <div class="ctrl">
+            <label>Refractive index n <span id="wfNVal">1.0</span></label>
+            <input type="range" id="wfN" min="1.0" max="2.0" value="1.0" step="0.05">
+          </div>
+          <div class="data-row">
+            <div class="data-chip"><div class="dlbl">Fringe spacing</div><div class="dval" id="wfSpacing">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <strong>Physics:</strong> In a wedge-shaped film the thickness increases linearly with position: <span class="eq-highlight">t(x) = x·tan θ ≈ xθ</span>. Fringes of equal thickness appear at regular intervals where <span class="eq-highlight">2n·t(x) = mλ</span>, giving fringe spacing <span class="eq-highlight">Δx = λ/(2n·tanθ)</span>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWTON'S RINGS PAGE -->
+<div class="page" id="page-newtons">
+  <div class="page-header">
+    <div class="badge">Topic 03</div>
+    <h1>Newton's Rings</h1>
+    <p>A plano-convex lens resting on flat glass creates a thin air wedge whose thickness increases radially — producing concentric circular interference fringes. The center is always dark (phase inversion at contact).</p>
+  </div>
+  <div class="sim-section">
+    <div class="sim-block">
+      <div class="sim-header">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(247,201,72,0.2);display:flex;align-items:center;justify-content:center;font-size:15px;">◎</div>
+        <h2>Newton's Rings Simulation</h2>
+        <div class="sim-eq">rₘ = √(mλR)</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas-area"><canvas id="nrCanvas" width="340" height="340"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl">
+            <label>Wavelength λ <span id="nrWlVal">550 nm</span></label>
+            <input type="range" id="nrWl" min="400" max="700" value="550" step="5">
+            <div class="wl-swatch"></div>
+          </div>
+          <div class="ctrl">
+            <label>Lens radius R <span id="nrRVal">40 mm</span></label>
+            <input type="range" id="nrR" min="5" max="150" value="40" step="1">
+          </div>
+          <div class="ctrl">
+            <label>Number of rings <span id="nrNVal">14</span></label>
+            <input type="range" id="nrN" min="4" max="25" value="14" step="1">
+          </div>
+          <div class="ctrl">
+            <label>Illumination</label>
+            <select id="nrIllum">
+              <option value="mono">Monochromatic</option>
+              <option value="white">White light</option>
+            </select>
+          </div>
+          <div class="data-row">
+            <div class="data-chip"><div class="dlbl">r₁ (1st dark)</div><div class="dval" id="nrR1">—</div></div>
+            <div class="data-chip"><div class="dlbl">r₅ (5th dark)</div><div class="dval" id="nrR5">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <strong>Physics:</strong> The air gap thickness at radius r is <span class="eq-highlight">t = r²/2R</span>. Dark ring condition (with phase inversion): <span class="eq-highlight">2t = mλ</span>, giving <span class="eq-highlight">rₘ = √(mλR)</span>. The ring spacing decreases with increasing m — rings become closer together.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POLARIZATION PAGE -->
+<div class="page" id="page-polarization">
+  <div class="page-header">
+    <div class="badge">Topic 04</div>
+    <h1>Polarization of Light</h1>
+    <p>Light is a transverse electromagnetic wave — the electric field oscillates perpendicular to propagation. A polarizer transmits only the component aligned with its axis. Malus's Law describes how intensity varies with angle.</p>
+  </div>
+  <div class="sim-section">
+    <div class="sim-block">
+      <div class="sim-header">
+        <div style="width:32px;height:32px;border-radius:8px;background:rgba(93,232,160,0.2);display:flex;align-items:center;justify-content:center;font-size:15px;">↔</div>
+        <h2>Malus's Law — Intensity vs Angle</h2>
+        <div class="sim-eq">I = I₀ cos²θ</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-canvas-area"><canvas id="polCanvas" width="480" height="300"></canvas></div>
+        <div class="sim-controls">
+          <div class="ctrl">
+            <label>Polarizer angle θ <span id="polAngVal">45°</span></label>
+            <input type="range" id="polAng" min="0" max="180" value="45" step="1">
+          </div>
+          <div class="ctrl">
+            <label>Source type</label>
+            <select id="polType">
+              <option value="linear">Linear polarized</option>
+              <option value="unpolarized">Unpolarized</option>
+              <option value="circular">Circular polarized</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label>Show</label>
+            <select id="polView">
+              <option value="malus">I vs θ (Malus's Law)</option>
+              <option value="wave">E-field animation</option>
+            </select>
+          </div>
+          <div class="data-row">
+            <div class="data-chip"><div class="dlbl">Transmitted I/I₀</div><div class="dval" id="polI">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-panel">
+        <strong>Malus's Law (1809):</strong> When polarized light of intensity I₀ passes through a polarizer at angle θ to the polarization axis, the transmitted intensity is <span class="eq-highlight">I = I₀ cos²θ</span>. At θ = 90° transmission is zero (extinction). Unpolarized light is reduced to <span class="eq-highlight">I = I₀/2</span> regardless of angle.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <div class="page-header">
+    <div class="badge">About</div>
+    <h1>How to Use Optica</h1>
+    <p>An interactive educational resource for undergraduate physics students studying the wave and particle nature of light.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-card" style="grid-column: 1/-1;">
+      <h3>Learning Objectives</h3>
+      <ul class="obj-list">
+        <li><span class="obj-num">01</span>Describe both particle-like and wave-like behaviors of light, with examples such as photoelectric effect and double-slit interference.</li>
+        <li><span class="obj-num">02</span>Understand interference from thin films, including the role of phase changes on reflection from higher-index media.</li>
+        <li><span class="obj-num">03</span>Explain Newton's rings as a circular interference pattern arising from a varying-thickness air gap.</li>
+        <li><span class="obj-num">04</span>Articulate the concept of polarization of electromagnetic waves and apply Malus's Law quantitatively.</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>How to Use Simulations</h3>
+      <ul>
+        <li>Use the sliders to adjust physical parameters in real time</li>
+        <li>Watch the visualization update instantly as you drag</li>
+        <li>Numeric readouts show exact computed values</li>
+        <li>Drop-down menus switch between viewing modes</li>
+        <li>All equations are shown and explained below each simulation</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>Target Audience</h3>
+      <p>This site is designed for introductory to intermediate undergraduate optics courses. No programming knowledge is needed — just physics curiosity.</p>
+      <br>
+      <h3 style="margin-top:0">Physics Sources</h3>
+      <ul>
+        <li>OpenStax University Physics Vol. 3</li>
+        <li>OpenStax College Physics</li>
+        <li>Physics LibreTexts — Interference in Thin Films</li>
+        <li>WCAG 2.0 accessibility guidelines</li>
+      </ul>
+    </div>
+    <div class="about-card">
+      <h3>Tech Stack</h3>
+      <ul>
+        <li>Pure HTML5 / CSS3 / JavaScript</li>
+        <li>HTML5 Canvas for all simulations</li>
+        <li>Google Fonts: Syne + Space Mono + DM Sans</li>
+        <li>No external JS frameworks or libraries</li>
+        <li>Fully responsive — works on mobile</li>
+        <li>Keyboard navigable</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- GLOSSARY PAGE -->
+<div class="page" id="page-glossary">
+  <div class="page-header">
+    <div class="badge">Reference</div>
+    <h1>Glossary</h1>
+    <p>Key terms in wave optics and light physics.</p>
+  </div>
+  <div class="glossary-grid">
+    <div class="glossary-card"><h4>Interference</h4><p>The superposition of two or more waves, producing regions of constructive (bright) and destructive (dark) combination based on their phase relationship.</p></div>
+    <div class="glossary-card"><h4>Coherence</h4><p>A property of light sources where waves maintain a fixed phase relationship. Coherent sources (like lasers) are needed to produce stable interference patterns.</p></div>
+    <div class="glossary-card"><h4>Thin Film</h4><p>A layer of material with thickness comparable to the wavelength of visible light (~100–1000 nm), enabling interference between reflections from its two surfaces.</p></div>
+    <div class="glossary-card"><h4>Newton's Rings</h4><p>Concentric circular interference fringes produced by the air gap between a plano-convex lens and a flat glass surface when illuminated with monochromatic light.</p></div>
+    <div class="glossary-card"><h4>Polarization</h4><p>The orientation of the oscillating electric field vector of a light wave. In linear polarization the field oscillates in one plane; in circular polarization it rotates.</p></div>
+    <div class="glossary-card"><h4>Malus's Law</h4><p>States that intensity of linearly polarized light passing through a polarizer at angle θ is I = I₀ cos²θ. Discovered by Étienne-Louis Malus in 1809.</p></div>
+    <div class="glossary-card"><h4>Phase Shift</h4><p>A change in the phase of a wave. At a reflection from a denser medium, light undergoes a π (half-wavelength) phase shift — equivalent to a path difference of λ/2.</p></div>
+    <div class="glossary-card"><h4>Optical Path Difference</h4><p>The difference in distance traveled by two light beams, scaled by refractive index: OPD = n·d. Determines whether interference is constructive or destructive.</p></div>
+    <div class="glossary-card"><h4>Wave-Particle Duality</h4><p>The quantum-mechanical principle that light (and matter) exhibits both wave-like properties (interference, diffraction) and particle-like properties (photoelectric effect).</p></div>
+    <div class="glossary-card"><h4>Work Function Φ</h4><p>The minimum energy required to eject an electron from a metal surface in the photoelectric effect. Measured in electron-volts (eV); varies by material.</p></div>
+    <div class="glossary-card"><h4>Refractive Index</h4><p>The ratio of the speed of light in a vacuum to its speed in a medium: n = c/v. Determines how much light slows and bends when entering the medium.</p></div>
+    <div class="glossary-card"><h4>Fringe</h4><p>A bright or dark band in an interference or diffraction pattern. Bright fringes occur at constructive interference; dark fringes at destructive interference.</p></div>
+  </div>
+</div>
+
+<footer>
+  <p>Optica — Interactive Physics Education &nbsp;·&nbsp; Built for undergraduate optics students &nbsp;·&nbsp;
+  Sources: <a href="https://openstax.org/books/university-physics-volume-3" target="_blank">OpenStax UP Vol. 3</a>,
+  <a href="https://phys.libretexts.org" target="_blank">Physics LibreTexts</a>
+  </p>
+</footer>
+
+<script>
+// ====== NAVIGATION ======
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const navEl = document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+  document.getElementById('navLinks').classList.remove('open');
+  // Init simulation when page shown
+  setTimeout(() => {
+    if(id==='duality') { drawDoubleSlitSim(); drawPhotoelectricSim(); }
+    if(id==='thinfilm') { drawThinFilmSim(); drawWedgeFilmSim(); }
+    if(id==='newtons') drawNewtonRings();
+    if(id==='polarization') drawPolarizationSim();
+  }, 50);
+}
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// ====== COLOR HELPERS ======
+function wlToRGB(wl) {
+  let r=0,g=0,b=0;
+  if(wl>=380&&wl<440){r=(440-wl)/60;g=0;b=1;}
+  else if(wl>=440&&wl<490){r=0;g=(wl-440)/50;b=1;}
+  else if(wl>=490&&wl<510){r=0;g=1;b=(510-wl)/20;}
+  else if(wl>=510&&wl<580){r=(wl-510)/70;g=1;b=0;}
+  else if(wl>=580&&wl<645){r=1;g=(645-wl)/65;b=0;}
+  else if(wl>=645&&wl<=780){r=1;g=0;b=0;}
+  let a=1;
+  if(wl<420)a=0.3+(wl-380)/40*0.7;
+  else if(wl>700)a=0.3+(780-wl)/80*0.7;
+  return [Math.round(r*a*255),Math.round(g*a*255),Math.round(b*a*255)];
+}
+
+// ====== DOUBLE SLIT ======
+function drawDoubleSlitSim() {
+  const canvas = document.getElementById('dsCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const wl = +document.getElementById('dsWl').value;
+  const d = +document.getElementById('dsSep').value * 1e-6;
+  const L = +document.getElementById('dsDist').value;
+  const lambda = wl*1e-9;
+  const [r,g,b] = wlToRGB(wl);
+  const color = `rgb(${r},${g},${b})`;
+
+  ctx.fillStyle='#08080e'; ctx.fillRect(0,0,W,H);
+
+  // Draw barrier with slits
+  const barrierX = 100;
+  ctx.fillStyle='#2a2a3a';
+  ctx.fillRect(barrierX-4,0,8,H/2-18);
+  ctx.fillRect(barrierX-4,H/2+18,8,H);
+  ctx.fillRect(barrierX-4,H/2-8,8,16); // center block between slits
+  // slit openings
+  ctx.fillStyle='#08080e';
+  ctx.fillRect(barrierX-5,H/2-18,10,10);
+  ctx.fillRect(barrierX-5,H/2+8,10,10);
+
+  // screen
+  ctx.fillStyle='#1a1a28'; ctx.fillRect(W-30,0,30,H);
+
+  // intensity pattern on screen
+  const scaleY = 120; // pixels per meter on screen
+  for(let py=0; py<H; py++) {
+    const y = (py - H/2) / scaleY;
+    const sinTheta = y / Math.sqrt(y*y + L*L);
+    const delta = Math.PI * d * sinTheta / lambda;
+    const intensity = Math.pow(Math.cos(delta), 2);
+    ctx.fillStyle = `rgba(${r},${g},${b},${intensity*0.9})`;
+    ctx.fillRect(W-28,py,26,1);
+  }
+
+  // Waves from slits
+  const slit1y = H/2 - 13;
+  const slit2y = H/2 + 13;
+  const time = Date.now()/1000;
+  for(let x=barrierX+10; x<W-32; x+=18){
+    for(const sy of [slit1y, slit2y]){
+      const dx=x-barrierX, dy_=sy;
+      const dist=Math.sqrt(dx*dx);
+      const phase = 2*Math.PI*dist/lambda*1e7 - time*2;
+      const a = Math.sin(phase)*0.25;
+      const alpha = Math.max(0, a+0.2);
+      ctx.beginPath();
+      ctx.arc(x, sy, 3, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+      ctx.fill();
+    }
+  }
+
+  // Labels
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='11px Space Mono, monospace';
+  ctx.fillText('source',8,H/2+4);
+  ctx.fillText('screen',W-26,14);
+  ctx.fillStyle=color; ctx.font='bold 12px Space Mono, monospace';
+  const fringe = (lambda * L / d * 1000).toFixed(2);
+  document.getElementById('dsFringe').textContent = fringe + ' mm';
+  document.getElementById('dsWlVal').textContent = wl + ' nm';
+  document.getElementById('dsSepVal').textContent = document.getElementById('dsSep').value + ' μm';
+  document.getElementById('dsDistVal').textContent = L.toFixed(1) + ' m';
+}
+
+// ====== PHOTOELECTRIC ======
+function drawPhotoelectricSim() {
+  const canvas = document.getElementById('peCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const nu = +document.getElementById('peFreq').value * 1e12;
+  const metal = document.getElementById('peMetal').value;
+  document.getElementById('pePhi').value = metal;
+  document.getElementById('pePhiVal').textContent = (+metal).toFixed(1) + ' eV';
+  const Phi = +metal;
+  const h = 6.626e-34, eV = 1.6e-19;
+  const E_photon = h * nu / eV; // in eV
+  const Ek = E_photon - Phi;
+  const nuThresh = Phi * eV / h / 1e12;
+
+  ctx.fillStyle='#08080e'; ctx.fillRect(0,0,W,H);
+
+  // Axes
+  const ox=60, oy=H-50, gW=W-80, gH=H-80;
+  ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ox,oy-gH); ctx.lineTo(ox,oy); ctx.lineTo(ox+gW,oy); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='10px Space Mono, monospace';
+  ctx.fillText('ν (THz)',ox+gW-50,oy+30);
+  ctx.save(); ctx.translate(18,oy-gH/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Eₖ (eV)',0,0); ctx.restore();
+
+  // Threshold line
+  const nuMin=300, nuMax=900;
+  const thX = ox + (nuThresh-nuMin)/(nuMax-nuMin)*gW;
+  ctx.strokeStyle='rgba(255,100,100,0.4)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(thX,oy); ctx.lineTo(thX,oy-gH); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,100,100,0.6)'; ctx.font='10px Space Mono, monospace';
+  ctx.fillText('νₜ', thX-4, oy+18);
+
+  // KE vs frequency line
+  ctx.strokeStyle='#7b6cff'; ctx.lineWidth=2;
+  ctx.beginPath();
+  let started=false;
+  for(let px=0; px<=gW; px++){
+    const nu_x = nuMin + px/gW*(nuMax-nuMin);
+    const E_x = (h * nu_x*1e12 / eV) - Phi;
+    if(E_x < 0){ started=false; continue; }
+    const py = oy - (E_x/5)*gH;
+    if(!started){ ctx.moveTo(ox+px, Math.min(py,oy)); started=true; }
+    else ctx.lineTo(ox+px, Math.min(py,oy));
+  }
+  ctx.stroke();
+
+  // Current point
+  const curX = ox + (+document.getElementById('peFreq').value - nuMin)/(nuMax-nuMin)*gW;
+  if(Ek > 0){
+    const curY = oy - (Ek/5)*gH;
+    ctx.beginPath(); ctx.arc(curX, Math.max(oy-gH, curY), 6, 0, Math.PI*2);
+    ctx.fillStyle='#f7c948'; ctx.fill();
+    // emit "electrons"
+    for(let i=0;i<4;i++){
+      const angle = -Math.PI/4 + i*Math.PI/12;
+      const len = 20 + Ek*8;
+      ctx.beginPath();
+      ctx.moveTo(curX, Math.max(oy-gH,curY));
+      ctx.lineTo(curX+Math.cos(angle)*len, Math.max(oy-gH,curY)+Math.sin(angle)*len);
+      ctx.strokeStyle='rgba(247,201,72,0.6)'; ctx.lineWidth=1.5; ctx.stroke();
+    }
+  } else {
+    ctx.beginPath(); ctx.arc(curX, oy, 6, 0, Math.PI*2);
+    ctx.fillStyle='#ff7070'; ctx.fill();
+  }
+
+  // Grid labels
+  ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='9px Space Mono, monospace';
+  for(let v of [300,400,500,600,700,800,900]){
+    const px = ox + (v-nuMin)/(nuMax-nuMin)*gW;
+    ctx.fillText(v, px-8, oy+14);
+  }
+
+  document.getElementById('peFreqVal').textContent = (+document.getElementById('peFreq').value) + ' THz';
+  if(Ek > 0) {
+    document.getElementById('peKE').textContent = Ek.toFixed(2) + ' eV';
+    document.getElementById('peStatus').style.color = '#5de8a0';
+    document.getElementById('peStatus').textContent = 'Ejected';
+  } else {
+    document.getElementById('peKE').textContent = '0 eV';
+    document.getElementById('peStatus').style.color = '#ff7070';
+    document.getElementById('peStatus').textContent = 'No emission';
+  }
+}
+
+// ====== THIN FILM ======
+function drawThinFilmSim() {
+  const canvas = document.getElementById('tfCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const t = +document.getElementById('tfThick').value; // nm
+  const n2 = +document.getElementById('tfN').value;
+  const mode = document.getElementById('tfMode').value;
+
+  ctx.fillStyle='#08080e'; ctx.fillRect(0,0,W,H);
+
+  if(mode==='spectrum'){
+    // Intensity vs wavelength
+    const ox=60, oy=H-50, gW=W-80, gH=H-80;
+    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(ox,oy-gH); ctx.lineTo(ox,oy); ctx.lineTo(ox+gW,oy); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='10px Space Mono,monospace';
+    ctx.fillText('λ (nm)',ox+gW-40,oy+28); ctx.fillText('R',18,oy-gH/2);
+    for(let px=0;px<gW;px++){
+      const lam = 400+px/gW*300;
+      const delta = (4*Math.PI*n2*t/lam);
+      const R = Math.pow(Math.sin(delta/2),2);
+      const [r,g,b]=wlToRGB(lam);
+      ctx.strokeStyle=`rgba(${r},${g},${b},0.85)`; ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(ox+px,oy);ctx.lineTo(ox+px,oy-R*gH);ctx.stroke();
+    }
+    ctx.fillStyle='rgba(255,255,255,0.2)'; ctx.font='9px Space Mono,monospace';
+    for(let v of [400,500,600,700]){const px=ox+(v-400)/300*gW;ctx.fillText(v,px-8,oy+14);}
+  } else if(mode==='thickness'){
+    const ox=60,oy=H-50,gW=W-80,gH=H-80;
+    ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(ox,oy-gH); ctx.lineTo(ox,oy); ctx.lineTo(ox+gW,oy); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='10px Space Mono,monospace';
+    ctx.fillText('t (nm)',ox+gW-44,oy+28);
+    ctx.strokeStyle='#7b6cff'; ctx.lineWidth=2; ctx.beginPath();
+    for(let px=0;px<gW;px++){
+      const tv=10+px/gW*1200;
+      const delta=4*Math.PI*n2*tv/550;
+      const R=Math.pow(Math.sin(delta/2),2);
+      const py=oy-R*gH;
+      px===0?ctx.moveTo(ox,py):ctx.lineTo(ox+px,py);
+    }
+    ctx.stroke();
+    // current t marker
+    const curX=ox+(t-10)/1200*gW;
+    const curDelta=4*Math.PI*n2*t/550;
+    const curR=Math.pow(Math.sin(curDelta/2),2);
+    ctx.beginPath();ctx.arc(curX,oy-curR*gH,6,0,Math.PI*2);
+    ctx.fillStyle='#f7c948';ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.25)';ctx.font='9px Space Mono,monospace';
+    for(let v of [0,300,600,900,1200]){const px=ox+v/1200*gW;ctx.fillText(v,px-8,oy+14);}
+  } else {
+    // Color preview
+    const filmY=H/2-30, filmH=60;
+    for(let px=0;px<W;px++){
+      const tv=50+px/W*1100;
+      let totalR=0,totalG=0,totalB=0,count=0;
+      for(let lam=400;lam<=700;lam+=10){
+        const delta=4*Math.PI*n2*tv/lam;
+        const R=Math.pow(Math.sin(delta/2),2);
+        const [r,g,b]=wlToRGB(lam);
+        totalR+=R*r;totalG+=R*g;totalB+=R*b;count++;
+      }
+      const sc=count/255*1.5;
+      ctx.fillStyle=`rgb(${Math.min(255,totalR/count*1.5)},${Math.min(255,totalG/count*1.5)},${Math.min(255,totalB/count*1.5)})`;
+      ctx.fillRect(px,filmY,1,filmH);
+    }
+    ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='11px Space Mono,monospace';
+    ctx.fillText('← thin film                     thick film →',20,filmY+filmH+20);
+    // mark current
+    const markerX=(t-50)/1100*W;
+    ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(markerX,filmY-10);ctx.lineTo(markerX,filmY+filmH+10);ctx.stroke();
+  }
+
+  const OPD = (2*n2*t).toFixed(0);
+  document.getElementById('tfOPD').textContent = OPD + ' nm';
+  document.getElementById('tfThickVal').textContent = t + ' nm';
+  document.getElementById('tfNVal').textContent = n2.toFixed(2);
+}
+
+// ====== WEDGE FILM ======
+function drawWedgeFilmSim() {
+  const canvas = document.getElementById('wfCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const angle = +document.getElementById('wfAngle').value * Math.PI/180;
+  const lam = +document.getElementById('wfWl').value;
+  const n = +document.getElementById('wfN').value;
+  const lambda = lam * 1e-9;
+  const [r,g,b] = wlToRGB(lam);
+
+  ctx.fillStyle='#08080e'; ctx.fillRect(0,0,W,H);
+
+  // Draw wedge fringes
+  const fringeSpacing = lambda/(2*n*Math.tan(angle)); // meters
+  const pixPerMeter = W / 5e-3; // 5mm display
+  const pixSpacing = fringeSpacing * pixPerMeter;
+
+  // wedge visual
+  const wedgeTop=H*0.2, wedgeBot=H*0.7;
+  for(let px=0;px<W;px++){
+    const x_m = px/pixPerMeter;
+    const t_x = x_m * Math.tan(angle);
+    const delta = 4*Math.PI*n*t_x/lambda;
+    const intensity = Math.pow(Math.sin(delta/2),2);
+    ctx.fillStyle=`rgba(${r},${g},${b},${intensity*0.9})`;
+    ctx.fillRect(px, wedgeTop, 1, wedgeBot-wedgeTop);
+  }
+  // wedge outline
+  ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(0,wedgeBot); ctx.lineTo(W,wedgeBot);
+  ctx.moveTo(0,wedgeBot); ctx.lineTo(W,wedgeTop+(wedgeBot-wedgeTop)*0.5);
+  ctx.stroke();
+
+  ctx.fillStyle='rgba(255,255,255,0.4)';ctx.font='10px Space Mono,monospace';
+  ctx.fillText('← thin end',8,wedgeTop-8);
+  ctx.fillText('thick end →',W-82,wedgeTop-8);
+
+  const fmm = (fringeSpacing*1000).toFixed(3);
+  document.getElementById('wfSpacing').textContent = fmm + ' mm';
+  document.getElementById('wfAngleVal').textContent = document.getElementById('wfAngle').value + '°';
+  document.getElementById('wfWlVal').textContent = lam + ' nm';
+  document.getElementById('wfNVal').textContent = n.toFixed(2);
+}
+
+// ====== NEWTON'S RINGS ======
+function drawNewtonRings() {
+  const canvas = document.getElementById('nrCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height, cx=W/2, cy=H/2;
+  const wl = +document.getElementById('nrWl').value;
+  const R = +document.getElementById('nrR').value * 1e-3;
+  const N = +document.getElementById('nrN').value;
+  const illum = document.getElementById('nrIllum').value;
+  const lambda = wl*1e-9;
+  const scale = 150 / Math.sqrt(N*lambda*R);
+  const wavelengths = illum==='white' ? [440,480,520,560,590,620,660] : [wl];
+
+  const img = ctx.createImageData(W,H);
+  const data = img.data;
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const dx=x-cx,dy=y-cy;
+      let tR=0,tG=0,tB=0;
+      for(const lam of wavelengths){
+        const lm=lam*1e-9;
+        const sc2=150/Math.sqrt(N*lm*R);
+        const r2=(dx*dx+dy*dy)/(sc2*sc2);
+        const phase=2*Math.PI*r2/lm;
+        const intensity=Math.pow(Math.sin(phase/2),2);
+        const [lr,lg,lb]=wlToRGB(lam);
+        tR+=intensity*lr;tG+=intensity*lg;tB+=intensity*lb;
+      }
+      const n=wavelengths.length;
+      const idx=(y*W+x)*4;
+      data[idx]=Math.min(255,tR/n);data[idx+1]=Math.min(255,tG/n);data[idx+2]=Math.min(255,tB/n);data[idx+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+
+  const r1=(Math.sqrt(1*lambda*R)*1000).toFixed(3);
+  const r5=(Math.sqrt(5*lambda*R)*1000).toFixed(3);
+  document.getElementById('nrR1').textContent=r1+' mm';
+  document.getElementById('nrR5').textContent=r5+' mm';
+  document.getElementById('nrWlVal').textContent=wl+' nm';
+  document.getElementById('nrRVal').textContent=+document.getElementById('nrR').value+' mm';
+  document.getElementById('nrNVal').textContent=N;
+}
+
+// ====== POLARIZATION ======
+let polAnimFrame = null;
+function drawPolarizationSim() {
+  const canvas = document.getElementById('polCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const theta = +document.getElementById('polAng').value * Math.PI/180;
+  const type = document.getElementById('polType').value;
+  const view = document.getElementById('polView').value;
+
+  ctx.fillStyle='#08080e'; ctx.fillRect(0,0,W,H);
+
+  if(view==='malus'){
+    const ox=60,oy=H-50,gW=W-80,gH=H-80;
+    ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(ox,oy-gH);ctx.lineTo(ox,oy);ctx.lineTo(ox+gW,oy);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='10px Space Mono,monospace';
+    ctx.fillText('θ (°)',ox+gW-30,oy+28);ctx.fillText('I/I₀',18,oy-gH/2);
+
+    // cos^2 curve
+    ctx.strokeStyle='#5de8a0';ctx.lineWidth=2;ctx.beginPath();
+    for(let px=0;px<=gW;px++){
+      const th=px/gW*Math.PI;
+      let I;
+      if(type==='linear') I=Math.pow(Math.cos(th),2);
+      else if(type==='unpolarized') I=0.5;
+      else I=0.5; // circular also 0.5 avg
+      const py=oy-I*gH;
+      px===0?ctx.moveTo(ox,py):ctx.lineTo(ox+px,py);
+    }
+    ctx.stroke();
+
+    // Current angle marker
+    let I_now;
+    if(type==='linear') I_now=Math.pow(Math.cos(theta),2);
+    else I_now=0.5;
+    const curX=ox+theta/Math.PI*gW;
+    ctx.beginPath();ctx.arc(curX,oy-I_now*gH,7,0,Math.PI*2);
+    ctx.fillStyle='#f7c948';ctx.fill();
+    // Intensity fill
+    const grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'rgba(93,232,160,0.08)');grad.addColorStop(1,'transparent');
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.moveTo(ox,oy);
+    for(let px=0;px<=curX-ox;px++){
+      const th=px/gW*Math.PI;
+      let I2=type==='linear'?Math.pow(Math.cos(th),2):0.5;
+      ctx.lineTo(ox+px,oy-I2*gH);
+    }
+    ctx.lineTo(curX,oy);ctx.closePath();ctx.fill();
+
+    ctx.fillStyle='rgba(255,255,255,0.25)';ctx.font='9px Space Mono,monospace';
+    for(const v of [0,45,90,135,180]){const px=ox+v/180*gW;ctx.fillText(v,px-6,oy+14);}
+    for(const v of [0,0.25,0.5,0.75,1.0]){const py=oy-v*gH;ctx.fillText(v.toFixed(2),24,py+4);}
+    document.getElementById('polI').textContent=(I_now).toFixed(3);
+  } else {
+    // E-field wave animation
+    const t2=Date.now()/800;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#08080e';ctx.fillRect(0,0,W,H);
+    const waveY=H/2, amp=60;
+    for(let px=0;px<W-80;px++){
+      const phase=px/30-t2;
+      let ex, ey;
+      if(type==='linear'){
+        ex=Math.cos(theta)*Math.sin(phase)*amp;
+        ey=-Math.sin(theta)*Math.sin(phase)*amp;
+      } else if(type==='circular'){
+        ex=Math.cos(phase)*amp*0.6;
+        ey=Math.sin(phase)*amp*0.6;
+      } else {
+        ex=Math.sin(phase)*amp*0.5;
+        ey=Math.sin(phase+1.5)*amp*0.3;
+      }
+      ctx.fillStyle=`rgba(93,232,160,${0.3+Math.abs(Math.sin(phase))*0.5})`;
+      ctx.beginPath();ctx.arc(50+px,waveY+ey,2,0,Math.PI*2);ctx.fill();
+    }
+    // Polarizer grid
+    const polX=W-80;
+    ctx.strokeStyle='rgba(247,201,72,0.5)';ctx.lineWidth=2;
+    for(let y=waveY-70;y<waveY+70;y+=10){
+      const dx=Math.cos(theta+Math.PI/2)*30, dy=Math.sin(theta+Math.PI/2)*30;
+      ctx.beginPath();
+      ctx.moveTo(polX-dx*((y-waveY+70)/140),y);
+      ctx.lineTo(polX,waveY+Math.sin(theta)*(y-waveY));
+      ctx.stroke();
+    }
+    ctx.fillStyle='rgba(247,201,72,0.5)';ctx.font='10px Space Mono,monospace';
+    ctx.fillText('polarizer',polX-18,waveY+85);
+    requestAnimationFrame(drawPolarizationSim);
+  }
+  document.getElementById('polAngVal').textContent=+document.getElementById('polAng').value+'°';
+}
+
+// ====== WIRE UP EVENTS ======
+function wireEvents(ids, fn) {
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', fn);
+    if(el) el.addEventListener('change', fn);
+  });
+}
+wireEvents(['dsWl','dsSep','dsDist','dsType'], drawDoubleSlitSim);
+wireEvents(['peFreq','pePhi','peMetal'], drawPhotoelectricSim);
+wireEvents(['tfThick','tfN','tfMode'], drawThinFilmSim);
+wireEvents(['wfAngle','wfWl','wfN'], drawWedgeFilmSim);
+wireEvents(['nrWl','nrR','nrN','nrIllum'], drawNewtonRings);
+wireEvents(['polAng','polType','polView'], drawPolarizationSim);
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if(e.key==='1') showPage('home');
+  if(e.key==='2') showPage('duality');
+  if(e.key==='3') showPage('thinfilm');
+  if(e.key==='4') showPage('newtons');
+  if(e.key==='5') showPage('polarization');
+});
+</script>
+</body>
+</html>
